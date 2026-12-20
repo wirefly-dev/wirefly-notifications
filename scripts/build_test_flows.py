@@ -102,8 +102,8 @@ if "/bot123:test/" not in msg["req"]["path"]:
     msg["statusCode"] = 401
     msg["payload"] = {"ok": False, "error_code": 401, "description": "Unauthorized"}
 elif msg["req"]["path"].endswith("/getUpdates"):
-    first = not context.get("served")
-    context.set("served", True)
+    first = not globals().get("served")  # not the context, which a restart keeps
+    globals()["served"] = True
     updates = [
         {"update_id": 5, "message": {"chat": {"id": 42}, "from": {"first_name": "Ada"}, "text": "/lights on"}},
         {"update_id": 6, "message": {"chat": {"id": 66}, "from": {"first_name": "Eve"}, "text": "hello"}},
@@ -114,8 +114,8 @@ else:
 NTFY_STREAM = """\
 import json
 lines = [{"id": "1", "event": "open", "topic": "t"}, {"id": "2", "event": "message", "topic": "t", "message": "door open", "priority": 5}]
-msg["payload"] = "\\n".join(json.dumps(x) for x in lines) + "\\n" if not context.get("served") else ""
-context.set("served", True)
+msg["payload"] = "\\n".join(json.dumps(x) for x in lines) + "\\n" if not globals().get("served") else ""
+globals()["served"] = True  # not the context, which a restart keeps
 msg["headers"] = {"content-type": "application/x-ndjson"}"""
 
 

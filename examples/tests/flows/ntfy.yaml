@@ -114,9 +114,9 @@ nodes:
       headers\"], \"body\": msg[\"payload\"], \"query\": msg[\"req\"][\"query\"]}\n    import json\n    lines =\
       \ [{\"id\": \"1\", \"event\": \"open\", \"topic\": \"t\"}, {\"id\": \"2\", \"event\": \"message\", \"topic\"\
       : \"t\", \"message\": \"door open\", \"priority\": 5}]\n    msg[\"payload\"] = \"\\n\".join(json.dumps(x)\
-      \ for x in lines) + \"\\n\" if not context.get(\"served\") else \"\"\n    context.set(\"served\", True)\n\
-      \    msg[\"headers\"] = {\"content-type\": \"application/x-ndjson\"}\n    send([msg, {\"payload\": got, \"\
-      topic\": \"server\"}])\n    return None\n"
+      \ for x in lines) + \"\\n\" if not globals().get(\"served\") else \"\"\n    globals()[\"served\"] = True \
+      \ # not the context, which a restart keeps\n    msg[\"headers\"] = {\"content-type\": \"application/x-ndjson\"\
+      }\n    send([msg, {\"payload\": got, \"topic\": \"server\"}])\n    return None\n"
     name: answer
     outputs: 2
   id: ntfy-receive-answer

@@ -63,12 +63,13 @@ nodes:
       headers\"], \"body\": msg[\"payload\"], \"query\": msg[\"req\"][\"query\"]}\n    if \"/bot123:test/\" not\
       \ in msg[\"req\"][\"path\"]:\n        msg[\"statusCode\"] = 401\n        msg[\"payload\"] = {\"ok\": False,\
       \ \"error_code\": 401, \"description\": \"Unauthorized\"}\n    elif msg[\"req\"][\"path\"].endswith(\"/getUpdates\"\
-      ):\n        first = not context.get(\"served\")\n        context.set(\"served\", True)\n        updates =\
-      \ [\n            {\"update_id\": 5, \"message\": {\"chat\": {\"id\": 42}, \"from\": {\"first_name\": \"Ada\"\
-      }, \"text\": \"/lights on\"}},\n            {\"update_id\": 6, \"message\": {\"chat\": {\"id\": 66}, \"from\"\
-      : {\"first_name\": \"Eve\"}, \"text\": \"hello\"}},\n        ]\n        msg[\"payload\"] = {\"ok\": True,\
-      \ \"result\": updates if first else []}\n    else:\n        msg[\"payload\"] = {\"ok\": True, \"result\":\
-      \ {\"message_id\": 1}}\n    send([msg, {\"payload\": got, \"topic\": \"server\"}])\n    return None\n"
+      ):\n        first = not globals().get(\"served\")  # not the context, which a restart keeps\n        globals()[\"\
+      served\"] = True\n        updates = [\n            {\"update_id\": 5, \"message\": {\"chat\": {\"id\": 42},\
+      \ \"from\": {\"first_name\": \"Ada\"}, \"text\": \"/lights on\"}},\n            {\"update_id\": 6, \"message\"\
+      : {\"chat\": {\"id\": 66}, \"from\": {\"first_name\": \"Eve\"}, \"text\": \"hello\"}},\n        ]\n      \
+      \  msg[\"payload\"] = {\"ok\": True, \"result\": updates if first else []}\n    else:\n        msg[\"payload\"\
+      ] = {\"ok\": True, \"result\": {\"message_id\": 1}}\n    send([msg, {\"payload\": got, \"topic\": \"server\"\
+      }])\n    return None\n"
     name: answer
     outputs: 2
   id: telegram-send-answer
@@ -157,12 +158,13 @@ nodes:
       headers\"], \"body\": msg[\"payload\"], \"query\": msg[\"req\"][\"query\"]}\n    if \"/bot123:test/\" not\
       \ in msg[\"req\"][\"path\"]:\n        msg[\"statusCode\"] = 401\n        msg[\"payload\"] = {\"ok\": False,\
       \ \"error_code\": 401, \"description\": \"Unauthorized\"}\n    elif msg[\"req\"][\"path\"].endswith(\"/getUpdates\"\
-      ):\n        first = not context.get(\"served\")\n        context.set(\"served\", True)\n        updates =\
-      \ [\n            {\"update_id\": 5, \"message\": {\"chat\": {\"id\": 42}, \"from\": {\"first_name\": \"Ada\"\
-      }, \"text\": \"/lights on\"}},\n            {\"update_id\": 6, \"message\": {\"chat\": {\"id\": 66}, \"from\"\
-      : {\"first_name\": \"Eve\"}, \"text\": \"hello\"}},\n        ]\n        msg[\"payload\"] = {\"ok\": True,\
-      \ \"result\": updates if first else []}\n    else:\n        msg[\"payload\"] = {\"ok\": True, \"result\":\
-      \ {\"message_id\": 1}}\n    send([msg, {\"payload\": got, \"topic\": \"server\"}])\n    return None\n"
+      ):\n        first = not globals().get(\"served\")  # not the context, which a restart keeps\n        globals()[\"\
+      served\"] = True\n        updates = [\n            {\"update_id\": 5, \"message\": {\"chat\": {\"id\": 42},\
+      \ \"from\": {\"first_name\": \"Ada\"}, \"text\": \"/lights on\"}},\n            {\"update_id\": 6, \"message\"\
+      : {\"chat\": {\"id\": 66}, \"from\": {\"first_name\": \"Eve\"}, \"text\": \"hello\"}},\n        ]\n      \
+      \  msg[\"payload\"] = {\"ok\": True, \"result\": updates if first else []}\n    else:\n        msg[\"payload\"\
+      ] = {\"ok\": True, \"result\": {\"message_id\": 1}}\n    send([msg, {\"payload\": got, \"topic\": \"server\"\
+      }])\n    return None\n"
     name: answer
     outputs: 2
   id: telegram-no-chat-answer
@@ -223,12 +225,13 @@ nodes:
       headers\"], \"body\": msg[\"payload\"], \"query\": msg[\"req\"][\"query\"]}\n    if \"/bot123:test/\" not\
       \ in msg[\"req\"][\"path\"]:\n        msg[\"statusCode\"] = 401\n        msg[\"payload\"] = {\"ok\": False,\
       \ \"error_code\": 401, \"description\": \"Unauthorized\"}\n    elif msg[\"req\"][\"path\"].endswith(\"/getUpdates\"\
-      ):\n        first = not context.get(\"served\")\n        context.set(\"served\", True)\n        updates =\
-      \ [\n            {\"update_id\": 5, \"message\": {\"chat\": {\"id\": 42}, \"from\": {\"first_name\": \"Ada\"\
-      }, \"text\": \"/lights on\"}},\n            {\"update_id\": 6, \"message\": {\"chat\": {\"id\": 66}, \"from\"\
-      : {\"first_name\": \"Eve\"}, \"text\": \"hello\"}},\n        ]\n        msg[\"payload\"] = {\"ok\": True,\
-      \ \"result\": updates if first else []}\n    else:\n        msg[\"payload\"] = {\"ok\": True, \"result\":\
-      \ {\"message_id\": 1}}\n    send([msg, {\"payload\": got, \"topic\": \"server\"}])\n    return None\n"
+      ):\n        first = not globals().get(\"served\")  # not the context, which a restart keeps\n        globals()[\"\
+      served\"] = True\n        updates = [\n            {\"update_id\": 5, \"message\": {\"chat\": {\"id\": 42},\
+      \ \"from\": {\"first_name\": \"Ada\"}, \"text\": \"/lights on\"}},\n            {\"update_id\": 6, \"message\"\
+      : {\"chat\": {\"id\": 66}, \"from\": {\"first_name\": \"Eve\"}, \"text\": \"hello\"}},\n        ]\n      \
+      \  msg[\"payload\"] = {\"ok\": True, \"result\": updates if first else []}\n    else:\n        msg[\"payload\"\
+      ] = {\"ok\": True, \"result\": {\"message_id\": 1}}\n    send([msg, {\"payload\": got, \"topic\": \"server\"\
+      }])\n    return None\n"
     name: answer
     outputs: 2
   id: telegram-receive-answer
