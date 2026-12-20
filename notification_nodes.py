@@ -408,7 +408,7 @@ class Telegram(_Bot):
                 files=files,
             )
         else:
-            text = _text(given["text"] if "text" in given else p, "text")
+            text = _text(given.get("text", p), "text")
             if not text.strip():
                 raise ValueError("an empty message")
             data["text"] = text
