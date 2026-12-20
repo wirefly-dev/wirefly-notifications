@@ -1,0 +1,175 @@
+id: gotify
+label: Gotify
+nodes:
+- id: gotify-report
+  type: link-out
+  x: 1380
+  y: -90
+  config:
+    name: to the summary
+    channel: notifications-tests-results
+  wires: []
+- config:
+    name: send
+    once: true
+    payload: '"Washing done"'
+  id: gotify-send-in
+  type: inject
+  wires:
+  - - gotify-send-node
+  x: 0
+  y: 0
+- config:
+    priority: 8
+    server: http://127.0.0.1:${WIREFLY_PORT:-1890}/fake-gotify-send
+    title: Laundry
+    token: app-token
+  id: gotify-send-node
+  type: gotify
+  wires:
+  - - gotify-send-check
+  x: 230
+  y: 0
+- config:
+    nodes:
+    - gotify-send-node
+    scope: selected nodes
+  id: gotify-send-catch
+  type: catch
+  wires:
+  - - gotify-send-check
+  x: 460
+  y: 60
+- config:
+    method: POST
+    url: /fake-gotify-send/message
+  id: gotify-send-ep0
+  type: http-in
+  wires:
+  - - gotify-send-answer
+  x: 230
+  y: 120
+- config:
+    code: "def on_message(msg, send):\n    got = {\"path\": msg[\"req\"][\"path\"], \"headers\": msg[\"req\"][\"\
+      headers\"], \"body\": msg[\"payload\"], \"query\": msg[\"req\"][\"query\"]}\n    if msg[\"req\"][\"headers\"\
+      ].get(\"x-gotify-key\") != \"app-token\":\n        msg[\"statusCode\"] = 401\n        msg[\"payload\"] = {\"\
+      error\": \"Unauthorized\", \"errorCode\": 401, \"errorDescription\": \"you need to provide a valid access\
+      \ token\"}\n    else:\n        msg[\"payload\"] = {\"id\": 7}\n    send([msg, {\"payload\": got, \"topic\"\
+      : \"server\"}])\n    return None\n"
+    name: answer
+    outputs: 2
+  id: gotify-send-answer
+  type: function
+  wires:
+  - - gotify-send-resp
+  - - gotify-send-check
+  x: 460
+  y: 180
+- config: {}
+  id: gotify-send-resp
+  type: http-response
+  wires: []
+  x: 690
+  y: 180
+- id: gotify-send-check
+  type: function
+  x: 920
+  y: 0
+  config:
+    name: 'check: A message goes with the app token'
+    code:
+      $file: gotify/gotify-send-check.py
+  wires:
+  - - gotify-send-light
+    - gotify-report
+- id: gotify-send-light
+  type: ui-light
+  x: 1150
+  y: 0
+  config:
+    name: A message goes with the app token
+    group: Tests
+    label: Gotify · A message goes with the app token
+    property: ok
+  wires: []
+- config:
+    name: send
+    once: true
+    payload: '"x"'
+  id: gotify-bad-token-in
+  type: inject
+  wires:
+  - - gotify-bad-token-node
+  x: 0
+  y: 160
+- config:
+    server: http://127.0.0.1:${WIREFLY_PORT:-1890}/fake-gotify-token
+    token: wrong
+  id: gotify-bad-token-node
+  type: gotify
+  wires:
+  - - gotify-bad-token-check
+  x: 230
+  y: 160
+- config:
+    nodes:
+    - gotify-bad-token-node
+    scope: selected nodes
+  id: gotify-bad-token-catch
+  type: catch
+  wires:
+  - - gotify-bad-token-check
+  x: 460
+  y: 220
+- config:
+    method: POST
+    url: /fake-gotify-token/message
+  id: gotify-bad-token-ep0
+  type: http-in
+  wires:
+  - - gotify-bad-token-answer
+  x: 230
+  y: 280
+- config:
+    code: "def on_message(msg, send):\n    got = {\"path\": msg[\"req\"][\"path\"], \"headers\": msg[\"req\"][\"\
+      headers\"], \"body\": msg[\"payload\"], \"query\": msg[\"req\"][\"query\"]}\n    if msg[\"req\"][\"headers\"\
+      ].get(\"x-gotify-key\") != \"app-token\":\n        msg[\"statusCode\"] = 401\n        msg[\"payload\"] = {\"\
+      error\": \"Unauthorized\", \"errorCode\": 401, \"errorDescription\": \"you need to provide a valid access\
+      \ token\"}\n    else:\n        msg[\"payload\"] = {\"id\": 7}\n    send([msg, {\"payload\": got, \"topic\"\
+      : \"server\"}])\n    return None\n"
+    name: answer
+    outputs: 2
+  id: gotify-bad-token-answer
+  type: function
+  wires:
+  - - gotify-bad-token-resp
+  - - gotify-bad-token-check
+  x: 460
+  y: 340
+- config: {}
+  id: gotify-bad-token-resp
+  type: http-response
+  wires: []
+  x: 690
+  y: 340
+- id: gotify-bad-token-check
+  type: function
+  x: 920
+  y: 160
+  config:
+    name: 'check: A wrong app token is an error'
+    code:
+      $file: gotify/gotify-bad-token-check.py
+  wires:
+  - - gotify-bad-token-light
+    - gotify-report
+- id: gotify-bad-token-light
+  type: ui-light
+  x: 1150
+  y: 160
+  config:
+    name: A wrong app token is an error
+    group: Tests
+    label: Gotify · A wrong app token is an error
+    property: ok
+  wires: []

@@ -1,0 +1,90 @@
+id: notifications-example
+label: Notifications
+nodes:
+- id: about
+  type: comment
+  x: 0
+  y: -100
+  config:
+    name: Tell your phone, and let it answer
+    text: |-
+      ntfy: install the ntfy app and subscribe to the topic (pick one nobody can guess).
+      Telegram: create a bot with @BotFather, set TELEGRAM_TOKEN, send /start to the bot,
+      and put your chat id (msg.chat_id of Telegram in) in Chat and Allowed chats.
+      Gotify: an application token of your server in GOTIFY_TOKEN.
+  wires: []
+- id: alert
+  type: inject
+  x: 0
+  y: 0
+  config:
+    name: door open
+    payload: '"The garage door is open"'
+  wires: [[to-ntfy, to-telegram, to-gotify]]
+- id: to-ntfy
+  type: ntfy
+  x: 260
+  y: -40
+  config:
+    name: phone
+    topic: wirefly-change-me
+    priority: high
+    tags: warning
+  wires: [[]]
+- id: to-telegram
+  type: telegram
+  x: 260
+  y: 20
+  config:
+    name: me on Telegram
+  wires: [[]]
+- id: to-gotify
+  type: gotify
+  x: 260
+  y: 80
+  config:
+    name: Gotify
+  wires: [[]]
+- id: from-telegram
+  type: telegram-in
+  x: 0
+  y: 180
+  config:
+    name: my bot
+  wires: [[commands]]
+- id: commands
+  type: switch
+  x: 240
+  y: 180
+  config:
+    name: /status?
+    property: msg.topic
+    operator: ==
+    value: /status
+    otherwise: false
+  wires: [[reply]]
+- id: reply
+  type: change
+  x: 440
+  y: 180
+  config:
+    name: answer
+    action: set
+    property: msg.payload
+    to: All good at home
+  wires: [[to-telegram]]
+- id: from-ntfy
+  type: ntfy-in
+  x: 0
+  y: 260
+  config:
+    name: wirefly-commands
+    topic: wirefly-commands-change-me
+  wires: [[shown]]
+- id: shown
+  type: debug
+  x: 240
+  y: 260
+  config:
+    name: from ntfy
+  wires: []

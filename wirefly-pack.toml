@@ -1,0 +1,19 @@
+# What Wirefly reads to install this pack: see "Make a pack" in Wirefly's documentation.
+[pack]
+name = "notifications"
+title = "Notifications"
+version = "0.1.0"
+description = "Send and receive notifications with ntfy, Gotify and Telegram"
+license = "MIT"
+authors = ["X99"]
+homepage = "https://github.com/wirefly-dev/wirefly-notifications"
+wirefly = ">=0.17"
+
+[nodes]
+files = ["notification_nodes.py"]
+
+[examples]
+flows = ["examples/notifications.yaml"]
+
+[tests]
+flows = "examples/tests"

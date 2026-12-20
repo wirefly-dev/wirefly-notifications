@@ -1,0 +1,6 @@
+name: notifications-tests
+flows:
+- summary
+- ntfy
+- gotify
+- telegram

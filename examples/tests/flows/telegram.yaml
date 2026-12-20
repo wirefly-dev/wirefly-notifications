@@ -1,0 +1,267 @@
+id: telegram
+label: Telegram
+nodes:
+- id: telegram-report
+  type: link-out
+  x: 1380
+  y: -90
+  config:
+    name: to the summary
+    channel: notifications-tests-results
+  wires: []
+- config:
+    name: send
+    once: true
+    payload: '"<b>Hi</b>"'
+  id: telegram-send-in
+  type: inject
+  wires:
+  - - telegram-send-node
+  x: 0
+  y: 0
+- config:
+    api: http://127.0.0.1:${WIREFLY_PORT:-1890}/fake-tg-send
+    chat: '42'
+    parse_mode: HTML
+    token: 123:test
+  id: telegram-send-node
+  type: telegram
+  wires:
+  - - telegram-send-check
+  x: 230
+  y: 0
+- config:
+    nodes:
+    - telegram-send-node
+    scope: selected nodes
+  id: telegram-send-catch
+  type: catch
+  wires:
+  - - telegram-send-check
+  x: 460
+  y: 60
+- config:
+    method: POST
+    url: /fake-tg-send/bot123:test/sendMessage
+  id: telegram-send-ep0
+  type: http-in
+  wires:
+  - - telegram-send-answer
+  x: 230
+  y: 120
+- config:
+    method: POST
+    url: /fake-tg-send/bot123:test/sendPhoto
+  id: telegram-send-ep1
+  type: http-in
+  wires:
+  - - telegram-send-answer
+  x: 230
+  y: 180
+- config:
+    code: "def on_message(msg, send):\n    got = {\"path\": msg[\"req\"][\"path\"], \"headers\": msg[\"req\"][\"\
+      headers\"], \"body\": msg[\"payload\"], \"query\": msg[\"req\"][\"query\"]}\n    if \"/bot123:test/\" not\
+      \ in msg[\"req\"][\"path\"]:\n        msg[\"statusCode\"] = 401\n        msg[\"payload\"] = {\"ok\": False,\
+      \ \"error_code\": 401, \"description\": \"Unauthorized\"}\n    elif msg[\"req\"][\"path\"].endswith(\"/getUpdates\"\
+      ):\n        first = not context.get(\"served\")\n        context.set(\"served\", True)\n        updates =\
+      \ [\n            {\"update_id\": 5, \"message\": {\"chat\": {\"id\": 42}, \"from\": {\"first_name\": \"Ada\"\
+      }, \"text\": \"/lights on\"}},\n            {\"update_id\": 6, \"message\": {\"chat\": {\"id\": 66}, \"from\"\
+      : {\"first_name\": \"Eve\"}, \"text\": \"hello\"}},\n        ]\n        msg[\"payload\"] = {\"ok\": True,\
+      \ \"result\": updates if first else []}\n    else:\n        msg[\"payload\"] = {\"ok\": True, \"result\":\
+      \ {\"message_id\": 1}}\n    send([msg, {\"payload\": got, \"topic\": \"server\"}])\n    return None\n"
+    name: answer
+    outputs: 2
+  id: telegram-send-answer
+  type: function
+  wires:
+  - - telegram-send-resp
+  - - telegram-send-check
+  x: 460
+  y: 180
+- config: {}
+  id: telegram-send-resp
+  type: http-response
+  wires: []
+  x: 690
+  y: 180
+- id: telegram-send-check
+  type: function
+  x: 920
+  y: 0
+  config:
+    name: 'check: A text goes to the chat'
+    code:
+      $file: telegram/telegram-send-check.py
+  wires:
+  - - telegram-send-light
+    - telegram-report
+- id: telegram-send-light
+  type: ui-light
+  x: 1150
+  y: 0
+  config:
+    name: A text goes to the chat
+    group: Tests
+    label: Telegram · A text goes to the chat
+    property: ok
+  wires: []
+- config:
+    name: send
+    once: true
+    payload: '"x"'
+  id: telegram-no-chat-in
+  type: inject
+  wires:
+  - - telegram-no-chat-node
+  x: 0
+  y: 160
+- config:
+    api: http://127.0.0.1:${WIREFLY_PORT:-1890}/fake-tg-nochat
+    token: 123:test
+  id: telegram-no-chat-node
+  type: telegram
+  wires:
+  - - telegram-no-chat-check
+  x: 230
+  y: 160
+- config:
+    nodes:
+    - telegram-no-chat-node
+    scope: selected nodes
+  id: telegram-no-chat-catch
+  type: catch
+  wires:
+  - - telegram-no-chat-check
+  x: 460
+  y: 220
+- config:
+    method: POST
+    url: /fake-tg-nochat/bot123:test/sendMessage
+  id: telegram-no-chat-ep0
+  type: http-in
+  wires:
+  - - telegram-no-chat-answer
+  x: 230
+  y: 280
+- config:
+    method: POST
+    url: /fake-tg-nochat/bot123:test/sendPhoto
+  id: telegram-no-chat-ep1
+  type: http-in
+  wires:
+  - - telegram-no-chat-answer
+  x: 230
+  y: 340
+- config:
+    code: "def on_message(msg, send):\n    got = {\"path\": msg[\"req\"][\"path\"], \"headers\": msg[\"req\"][\"\
+      headers\"], \"body\": msg[\"payload\"], \"query\": msg[\"req\"][\"query\"]}\n    if \"/bot123:test/\" not\
+      \ in msg[\"req\"][\"path\"]:\n        msg[\"statusCode\"] = 401\n        msg[\"payload\"] = {\"ok\": False,\
+      \ \"error_code\": 401, \"description\": \"Unauthorized\"}\n    elif msg[\"req\"][\"path\"].endswith(\"/getUpdates\"\
+      ):\n        first = not context.get(\"served\")\n        context.set(\"served\", True)\n        updates =\
+      \ [\n            {\"update_id\": 5, \"message\": {\"chat\": {\"id\": 42}, \"from\": {\"first_name\": \"Ada\"\
+      }, \"text\": \"/lights on\"}},\n            {\"update_id\": 6, \"message\": {\"chat\": {\"id\": 66}, \"from\"\
+      : {\"first_name\": \"Eve\"}, \"text\": \"hello\"}},\n        ]\n        msg[\"payload\"] = {\"ok\": True,\
+      \ \"result\": updates if first else []}\n    else:\n        msg[\"payload\"] = {\"ok\": True, \"result\":\
+      \ {\"message_id\": 1}}\n    send([msg, {\"payload\": got, \"topic\": \"server\"}])\n    return None\n"
+    name: answer
+    outputs: 2
+  id: telegram-no-chat-answer
+  type: function
+  wires:
+  - - telegram-no-chat-resp
+  - - telegram-no-chat-check
+  x: 460
+  y: 340
+- config: {}
+  id: telegram-no-chat-resp
+  type: http-response
+  wires: []
+  x: 690
+  y: 340
+- id: telegram-no-chat-check
+  type: function
+  x: 920
+  y: 160
+  config:
+    name: 'check: No chat is an error'
+    code:
+      $file: telegram/telegram-no-chat-check.py
+  wires:
+  - - telegram-no-chat-light
+    - telegram-report
+- id: telegram-no-chat-light
+  type: ui-light
+  x: 1150
+  y: 160
+  config:
+    name: No chat is an error
+    group: Tests
+    label: Telegram · No chat is an error
+    property: ok
+  wires: []
+- config:
+    allowed: '42'
+    api: http://127.0.0.1:${WIREFLY_PORT:-1890}/fake-tg-in
+    token: 123:test
+  id: telegram-receive-node
+  type: telegram-in
+  wires:
+  - - telegram-receive-check
+  x: 230
+  y: 320
+- config:
+    method: POST
+    url: /fake-tg-in/bot123:test/getUpdates
+  id: telegram-receive-ep0
+  type: http-in
+  wires:
+  - - telegram-receive-answer
+  x: 230
+  y: 440
+- config:
+    code: "def on_message(msg, send):\n    got = {\"path\": msg[\"req\"][\"path\"], \"headers\": msg[\"req\"][\"\
+      headers\"], \"body\": msg[\"payload\"], \"query\": msg[\"req\"][\"query\"]}\n    if \"/bot123:test/\" not\
+      \ in msg[\"req\"][\"path\"]:\n        msg[\"statusCode\"] = 401\n        msg[\"payload\"] = {\"ok\": False,\
+      \ \"error_code\": 401, \"description\": \"Unauthorized\"}\n    elif msg[\"req\"][\"path\"].endswith(\"/getUpdates\"\
+      ):\n        first = not context.get(\"served\")\n        context.set(\"served\", True)\n        updates =\
+      \ [\n            {\"update_id\": 5, \"message\": {\"chat\": {\"id\": 42}, \"from\": {\"first_name\": \"Ada\"\
+      }, \"text\": \"/lights on\"}},\n            {\"update_id\": 6, \"message\": {\"chat\": {\"id\": 66}, \"from\"\
+      : {\"first_name\": \"Eve\"}, \"text\": \"hello\"}},\n        ]\n        msg[\"payload\"] = {\"ok\": True,\
+      \ \"result\": updates if first else []}\n    else:\n        msg[\"payload\"] = {\"ok\": True, \"result\":\
+      \ {\"message_id\": 1}}\n    send([msg, {\"payload\": got, \"topic\": \"server\"}])\n    return None\n"
+    name: answer
+    outputs: 2
+  id: telegram-receive-answer
+  type: function
+  wires:
+  - - telegram-receive-resp
+  - []
+  x: 460
+  y: 500
+- config: {}
+  id: telegram-receive-resp
+  type: http-response
+  wires: []
+  x: 690
+  y: 500
+- id: telegram-receive-check
+  type: function
+  x: 920
+  y: 320
+  config:
+    name: 'check: Messages of allowed chats come in, others are dropped'
+    code:
+      $file: telegram/telegram-receive-check.py
+  wires:
+  - - telegram-receive-light
+    - telegram-report
+- id: telegram-receive-light
+  type: ui-light
+  x: 1150
+  y: 320
+  config:
+    name: Messages of allowed chats come in, others are dropped
+    group: Tests
+    label: Telegram · Messages of allowed chats come in, others are dropped
+    property: ok
+  wires: []

@@ -1,0 +1,233 @@
+id: ntfy
+label: ntfy
+nodes:
+- id: ntfy-report
+  type: link-out
+  x: 1380
+  y: -90
+  config:
+    name: to the summary
+    channel: notifications-tests-results
+  wires: []
+- config:
+    name: send
+    once: true
+    payload: '"Door open"'
+  id: ntfy-send-in
+  type: inject
+  wires:
+  - - ntfy-send-node
+  x: 0
+  y: 0
+- config:
+    priority: high
+    server: http://127.0.0.1:${WIREFLY_PORT:-1890}/fake-ntfy-send
+    tags: warning
+    title: Home
+    topic: house
+  id: ntfy-send-node
+  type: ntfy
+  wires:
+  - - ntfy-send-check
+  x: 230
+  y: 0
+- config:
+    nodes:
+    - ntfy-send-node
+    scope: selected nodes
+  id: ntfy-send-catch
+  type: catch
+  wires:
+  - - ntfy-send-check
+  x: 460
+  y: 60
+- config:
+    method: POST
+    url: /fake-ntfy-send
+  id: ntfy-send-ep0
+  type: http-in
+  wires:
+  - - ntfy-send-answer
+  x: 230
+  y: 120
+- config:
+    code: "def on_message(msg, send):\n    got = {\"path\": msg[\"req\"][\"path\"], \"headers\": msg[\"req\"][\"\
+      headers\"], \"body\": msg[\"payload\"], \"query\": msg[\"req\"][\"query\"]}\n    msg[\"payload\"] = {\"id\"\
+      : \"m1\", \"event\": \"message\"}\n    send([msg, {\"payload\": got, \"topic\": \"server\"}])\n    return\
+      \ None\n"
+    name: answer
+    outputs: 2
+  id: ntfy-send-answer
+  type: function
+  wires:
+  - - ntfy-send-resp
+  - - ntfy-send-check
+  x: 460
+  y: 180
+- config: {}
+  id: ntfy-send-resp
+  type: http-response
+  wires: []
+  x: 690
+  y: 180
+- id: ntfy-send-check
+  type: function
+  x: 920
+  y: 0
+  config:
+    name: 'check: A text goes to the topic'
+    code:
+      $file: ntfy/ntfy-send-check.py
+  wires:
+  - - ntfy-send-light
+    - ntfy-report
+- id: ntfy-send-light
+  type: ui-light
+  x: 1150
+  y: 0
+  config:
+    name: A text goes to the topic
+    group: Tests
+    label: ntfy · A text goes to the topic
+    property: ok
+  wires: []
+- config:
+    server: http://127.0.0.1:${WIREFLY_PORT:-1890}/fake-ntfy-in
+    topic: t
+  id: ntfy-receive-node
+  type: ntfy-in
+  wires:
+  - - ntfy-receive-check
+  x: 230
+  y: 160
+- config:
+    method: GET
+    url: /fake-ntfy-in/t/json
+  id: ntfy-receive-ep0
+  type: http-in
+  wires:
+  - - ntfy-receive-answer
+  x: 230
+  y: 280
+- config:
+    code: "def on_message(msg, send):\n    got = {\"path\": msg[\"req\"][\"path\"], \"headers\": msg[\"req\"][\"\
+      headers\"], \"body\": msg[\"payload\"], \"query\": msg[\"req\"][\"query\"]}\n    import json\n    lines =\
+      \ [{\"id\": \"1\", \"event\": \"open\", \"topic\": \"t\"}, {\"id\": \"2\", \"event\": \"message\", \"topic\"\
+      : \"t\", \"message\": \"door open\", \"priority\": 5}]\n    msg[\"payload\"] = \"\\n\".join(json.dumps(x)\
+      \ for x in lines) + \"\\n\" if not context.get(\"served\") else \"\"\n    context.set(\"served\", True)\n\
+      \    msg[\"headers\"] = {\"content-type\": \"application/x-ndjson\"}\n    send([msg, {\"payload\": got, \"\
+      topic\": \"server\"}])\n    return None\n"
+    name: answer
+    outputs: 2
+  id: ntfy-receive-answer
+  type: function
+  wires:
+  - - ntfy-receive-resp
+  - []
+  x: 460
+  y: 340
+- config: {}
+  id: ntfy-receive-resp
+  type: http-response
+  wires: []
+  x: 690
+  y: 340
+- id: ntfy-receive-check
+  type: function
+  x: 920
+  y: 160
+  config:
+    name: 'check: A subscription gets the topic''s messages'
+    code:
+      $file: ntfy/ntfy-receive-check.py
+  wires:
+  - - ntfy-receive-light
+    - ntfy-report
+- id: ntfy-receive-light
+  type: ui-light
+  x: 1150
+  y: 160
+  config:
+    name: A subscription gets the topic's messages
+    group: Tests
+    label: ntfy · A subscription gets the topic's messages
+    property: ok
+  wires: []
+- config:
+    name: send
+    once: true
+    payload: '{"message": "x", "priority": 9}'
+  id: ntfy-bad-priority-in
+  type: inject
+  wires:
+  - - ntfy-bad-priority-node
+  x: 0
+  y: 320
+- config:
+    server: http://127.0.0.1:${WIREFLY_PORT:-1890}/fake-ntfy-bad
+  id: ntfy-bad-priority-node
+  type: ntfy
+  wires:
+  - - ntfy-bad-priority-check
+  x: 230
+  y: 320
+- config:
+    nodes:
+    - ntfy-bad-priority-node
+    scope: selected nodes
+  id: ntfy-bad-priority-catch
+  type: catch
+  wires:
+  - - ntfy-bad-priority-check
+  x: 460
+  y: 380
+- config:
+    method: POST
+    url: /fake-ntfy-bad
+  id: ntfy-bad-priority-ep0
+  type: http-in
+  wires:
+  - - ntfy-bad-priority-answer
+  x: 230
+  y: 440
+- config:
+    code: "def on_message(msg, send):\n    got = {\"path\": msg[\"req\"][\"path\"], \"headers\": msg[\"req\"][\"\
+      headers\"], \"body\": msg[\"payload\"], \"query\": msg[\"req\"][\"query\"]}\n    msg[\"payload\"] = {\"id\"\
+      : \"m1\", \"event\": \"message\"}\n    send([msg, {\"payload\": got, \"topic\": \"server\"}])\n    return\
+      \ None\n"
+    name: answer
+    outputs: 2
+  id: ntfy-bad-priority-answer
+  type: function
+  wires:
+  - - ntfy-bad-priority-resp
+  - - ntfy-bad-priority-check
+  x: 460
+  y: 500
+- config: {}
+  id: ntfy-bad-priority-resp
+  type: http-response
+  wires: []
+  x: 690
+  y: 500
+- id: ntfy-bad-priority-check
+  type: function
+  x: 920
+  y: 320
+  config:
+    name: 'check: A priority out of range is an error'
+    code:
+      $file: ntfy/ntfy-bad-priority-check.py
+  wires:
+  - - ntfy-bad-priority-light
+    - ntfy-report
+- id: ntfy-bad-priority-light
+  type: ui-light
+  x: 1150
+  y: 320
+  config:
+    name: A priority out of range is an error
+    group: Tests
+    label: ntfy · A priority out of range is an error
+    property: ok
+  wires: []
