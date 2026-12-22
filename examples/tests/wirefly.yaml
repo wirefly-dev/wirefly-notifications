@@ -1,6 +1,6 @@
 name: notifications-tests
 flows:
-- summary
+- notifications-summary
 - ntfy
 - gotify
 - telegram
